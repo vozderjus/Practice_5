@@ -3,6 +3,7 @@ import java.util.Locale;
 public final class Main {
     private static final long[] DEFAULT_SEEDS = {42, 123, 777, 2025, 2026};
     private static final long AGENT_SEED = 777;
+    private static final double DISCOUNT = 0.95;
     private static final int TRAINING_EPISODES = 2_000;
     private static final int MAX_TRAINING_STEPS = 300;
 
@@ -30,11 +31,11 @@ public final class Main {
     }
 
     private static void compare(long seed) {
-        Maze maze = Maze.generate(seed);
-        Solvers.Search bfs = Solvers.bfs(maze);
-        Solvers.Planning planning = Solvers.valueIteration(maze);
-        Solvers.Training training = Solvers.qLearning(
-                maze, TRAINING_EPISODES, MAX_TRAINING_STEPS, AGENT_SEED);
+        Maze maze = MazeGenerator.generate(seed);
+        BreadthFirstSearch.Result bfs = BreadthFirstSearch.search(maze);
+        ValueIteration.Result planning = new ValueIteration(maze, DISCOUNT).solve();
+        QLearningAgent.Result training = new QLearningAgent(maze, DISCOUNT, AGENT_SEED)
+                .train(TRAINING_EPISODES, MAX_TRAINING_STEPS);
 
         print(seed, "BFS", evaluate(maze, bfs.next()), "—", "—",
                 bfs.expanded() + " вершин");
